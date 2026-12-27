@@ -32,9 +32,11 @@ export function useReveal<T extends HTMLElement>() {
       el.classList.add("in");
       return;
     }
+    // threshold 0 + margin bawah: elemen tinggi (mis. daftar sertifikat di HP)
+    // tetap ter-reveal begitu mulai masuk layar, tidak menunggu 12% tingginya terlihat.
     const io = new IntersectionObserver(
       (es) => es.forEach((e) => { if (e.isIntersecting) { el.classList.add("in"); io.disconnect(); } }),
-      { threshold: 0.12 }
+      { threshold: 0, rootMargin: "0px 0px -10% 0px" }
     );
     io.observe(el);
     return () => io.disconnect();

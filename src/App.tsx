@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   certCategories, certs, competencies, education, experience, languages, learning,
   profile, projects, skills, ui, type Cert,
 } from "./data/content";
 import { LangContext, initialLang, initialTheme, useReveal, useT, useTyped, type Lang } from "./hooks";
-import { Arrow, Badge, Download, External, Github, Linkedin, Mail, Moon, Pin, Shield, Sun } from "./components/Icons";
+import { Arrow, Badge, Close, Download, External, Github, Linkedin, Mail, Menu, Moon, Pin, Shield, Sun } from "./components/Icons";
 
 /* ---------- util kecil ---------- */
 function Section({ id, index, title, children }: { id: string; index: string; title: string; children: ReactNode }) {
@@ -24,12 +24,30 @@ function Nav({ lang, setLang, theme, setTheme }: {
   lang: Lang; setLang: (l: Lang) => void; theme: "dark" | "light"; setTheme: (t: "dark" | "light") => void;
 }) {
   const t = useT();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLElement>(null);
   const items: [string, string][] = [
     ["about", t(ui.nav.about)], ["skills", t(ui.nav.skills)], ["projects", t(ui.nav.projects)],
     ["certs", t(ui.nav.certs)], ["experience", t(ui.nav.experience)], ["contact", t(ui.nav.contact)],
   ];
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const onDown = (e: PointerEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const onResize = () => { if (window.innerWidth > 860) setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [open]);
+
   return (
-    <header className="nav">
+    <header className="nav" ref={ref}>
       <div className="wrap nav-in">
         <a href="#top" className="brand mono" aria-label="Home">
           <Shield /> <span>{profile.handle}<b>@</b>portfolio</span>
@@ -44,8 +62,28 @@ function Nav({ lang, setLang, theme, setTheme }: {
           <button className="icon-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle theme">
             {theme === "dark" ? <Sun /> : <Moon />}
           </button>
+          <button
+            className="icon-btn menu-btn"
+            onClick={() => setOpen((o) => !o)}
+            aria-label={open ? t(ui.misc.close) : t(ui.misc.menu)}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+          >
+            {open ? <Close /> : <Menu />}
+          </button>
         </div>
       </div>
+      {open && (
+        <nav className="mnav" id="mobile-nav" aria-label="Main">
+          <div className="wrap">
+            {items.map(([id, label]) => (
+              <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
+                {label} <Arrow />
+              </a>
+            ))}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

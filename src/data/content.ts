@@ -317,6 +317,7 @@ export const ui = {
     learning: l("Additional learning", "Pembelajaran tambahan"),
     openPdf: l("Open PDF", "Buka PDF"),
     close: l("Close", "Tutup"),
+    menu: l("Open menu", "Buka menu"),
     noFile: l("Verify on Credly", "Verifikasi di Credly"),
     viewOnCredly: l("All badges on Credly", "Semua badge di Credly"),
     repo: l("Repository", "Repositori"),
